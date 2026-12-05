@@ -1,0 +1,248 @@
+{
+  "schema": 2,
+  "updateUrl": "https://raw.githubusercontent.com/dougmaitelli/campfire-embers/main/embers/v-rising/ember.json",
+  "name": "V Rising",
+  "artUrl": "https://raw.githubusercontent.com/dougmaitelli/campfire-embers/main/embers/v-rising/art.webp",
+  "description": "Set `VR_NAME` and optionally `VR_PASSWORD`.",
+  "images": {
+    "Proton": "ghcr.io/dougmaitelli/campfire-images/proton:latest"
+  },
+  "startup": "CAMPFIRE_SERVER_LOG=VRisingServer.log exec proton run ./VRisingServer.exe -address 0.0.0.0 -gamePort {{SERVER_PORT}} -queryPort 9877 -saveName world1 -persistentDataPath save-data -logFile VRisingServer.log",
+  "startup_mode": "direct",
+  "work_dir": "/home/container",
+  "user": "1000:1000",
+  "variables": [
+    {
+      "name": "VR_HIDEIPADDRESS",
+      "default": "false",
+      "required": true,
+      "editable": false,
+      "hidden": true,
+      "validation": {
+        "type": "string",
+        "choices": [
+          "true",
+          "false"
+        ]
+      }
+    },
+    {
+      "name": "VR_PRESET",
+      "default": "",
+      "required": false,
+      "editable": true,
+      "validation": {
+        "type": "string",
+        "nullable": true,
+        "choices": [
+          "",
+          "DuoPvP",
+          "DuoPvP_DailySiege",
+          "DuoPvP_NoSiege",
+          "DuoPvP_WeekendSiege",
+          "HardcoreDuoPvP",
+          "HardcorePvP",
+          "HardcoreTrioPvP",
+          "Level30PvE",
+          "Level30PvP",
+          "Level40PvE",
+          "Level40PvP",
+          "Level50PvE",
+          "Level50PvP",
+          "Level60PvE",
+          "Level60PvP",
+          "Level70PvE",
+          "Level70PvP",
+          "Level80PvE",
+          "Level80PvP",
+          "Level90PvE",
+          "Level90PvP",
+          "SoloPvP",
+          "StandardPvE",
+          "StandardPvP",
+          "StandardPvP_DailySiege",
+          "StandardPvP_NoSiege",
+          "StandardPvP_WeekendSiege",
+          "TrioPvP",
+          "TrioPvP_DailySiege",
+          "TrioPvP_NoSiege",
+          "TrioPvP_WeekendSiege"
+        ]
+      }
+    },
+    {
+      "name": "VR_DIFFICULTY_PRESET",
+      "default": "Difficulty_Normal",
+      "required": false,
+      "editable": true,
+      "validation": {
+        "type": "string",
+        "nullable": true,
+        "choices": [
+          "",
+          "Difficulty_Easy",
+          "Difficulty_Normal",
+          "Difficulty_Brutal"
+        ]
+      }
+    },
+    {
+      "name": "VR_NAME",
+      "default": "V Rising Dedicated Server",
+      "required": true,
+      "editable": true,
+      "validation": {
+        "type": "string"
+      }
+    },
+    {
+      "name": "VR_DESCRIPTION",
+      "default": "Welcome to the server!",
+      "required": false,
+      "editable": true,
+      "validation": {
+        "type": "string",
+        "nullable": true
+      }
+    },
+    {
+      "name": "VR_MAX_USERS",
+      "default": "40",
+      "required": true,
+      "editable": true,
+      "validation": {
+        "type": "integer",
+        "min": 1,
+        "max": 128
+      }
+    },
+    {
+      "name": "VR_MAX_ADMINS",
+      "default": "4",
+      "required": true,
+      "editable": true,
+      "validation": {
+        "type": "integer",
+        "min": 0
+      }
+    },
+    {
+      "name": "VR_PASSWORD",
+      "default": "",
+      "required": false,
+      "editable": true,
+      "validation": {
+        "type": "string",
+        "nullable": true
+      }
+    },
+    {
+      "name": "VR_SECURE",
+      "default": "true",
+      "required": true,
+      "editable": true,
+      "validation": {
+        "type": "string",
+        "choices": [
+          "true",
+          "false"
+        ]
+      }
+    },
+    {
+      "name": "VR_SAVE_COUNT",
+      "default": "20",
+      "required": true,
+      "editable": true,
+      "validation": {
+        "type": "integer",
+        "min": 0
+      }
+    },
+    {
+      "name": "VR_SAVE_INTERVAL",
+      "default": "120",
+      "required": true,
+      "editable": true,
+      "validation": {
+        "type": "integer",
+        "min": 1
+      }
+    },
+    {
+      "name": "VR_LIST_ON_EOS",
+      "default": "true",
+      "required": true,
+      "editable": true,
+      "validation": {
+        "type": "string",
+        "choices": [
+          "true",
+          "false"
+        ]
+      }
+    },
+    {
+      "name": "VR_LIST_ON_STEAM",
+      "default": "true",
+      "required": true,
+      "editable": true,
+      "validation": {
+        "type": "string",
+        "choices": [
+          "true",
+          "false"
+        ]
+      }
+    },
+    {
+      "name": "VR_RCON_ENABLED",
+      "default": "false",
+      "required": true,
+      "editable": true,
+      "validation": {
+        "type": "string",
+        "choices": [
+          "true",
+          "false"
+        ]
+      }
+    },
+    {
+      "name": "VR_RCON_PASSWORD",
+      "default": "",
+      "required": false,
+      "editable": true,
+      "validation": {
+        "type": "string"
+      }
+    }
+  ],
+  "installer": {
+    "type": "steamcmd",
+    "app_id": 1829350,
+    "platform": "windows"
+  },
+  "stop": "^C",
+  "ready": "[Server] Startup Completed",
+  "required_ports": [
+    {
+      "container": 9876,
+      "protocol": "udp",
+      "description": "Game",
+      "primary": true
+    },
+    {
+      "container": 9877,
+      "protocol": "udp",
+      "description": "Query"
+    }
+  ],
+  "savedata_paths": [
+    {
+      "path": "save-data",
+      "required": true
+    }
+  ],
+  "console_commands": false
+}

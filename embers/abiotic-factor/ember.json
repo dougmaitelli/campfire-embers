@@ -1,0 +1,74 @@
+{
+  "schema": 2,
+  "updateUrl": "https://raw.githubusercontent.com/dougmaitelli/campfire-embers/main/embers/abiotic-factor/ember.json",
+  "name": "Abiotic Factor",
+  "artUrl": "https://raw.githubusercontent.com/dougmaitelli/campfire-embers/main/embers/abiotic-factor/art.webp",
+  "description": "Set `SERVER_NAME`, player count and optionally a password.",
+  "images": {
+    "Proton": "ghcr.io/dougmaitelli/campfire-images/proton:latest"
+  },
+  "startup": "cd /home/container/AbioticFactor/Binaries/Win64 || exit 1; CAMPFIRE_SERVER_LOG=AbioticFactor/Saved/Logs/AbioticFactor.log exec proton run ./AbioticFactorServer-Win64-Shipping.exe -stdout -useperfthreads -NoAsyncLoadingThread -MaxServerPlayers={{NUM_PLAYERS}} -Port={{SERVER_PORT}} -QueryPort=27015 -ServerPassword=\"{{SERVER_PASSWORD}}\" -SteamServerName=\"{{SERVER_NAME}}\" -SandboxIniPath=\"Config/WindowsServer/SandboxSettings.ini\"",
+  "startup_mode": "direct",
+  "work_dir": "/home/container",
+  "user": "1000:1000",
+  "variables": [
+    {
+      "name": "NUM_PLAYERS",
+      "default": "6",
+      "required": true,
+      "editable": true,
+      "validation": {
+        "type": "numeric",
+        "min": 1,
+        "max": 32
+      }
+    },
+    {
+      "name": "SERVER_NAME",
+      "default": "Campfire Abiotic Factor",
+      "required": true,
+      "editable": true,
+      "validation": {
+        "type": "string",
+        "max_length": 64
+      }
+    },
+    {
+      "name": "SERVER_PASSWORD",
+      "default": "",
+      "required": true,
+      "editable": true,
+      "validation": {
+        "type": "string",
+        "max_length": 30
+      }
+    }
+  ],
+  "installer": {
+    "type": "steamcmd",
+    "app_id": 2857200,
+    "platform": "windows"
+  },
+  "stop": "^C",
+  "ready": "LogInit: Display: Engine is initialized.",
+  "required_ports": [
+    {
+      "container": 7777,
+      "protocol": "udp",
+      "description": "Game",
+      "primary": true
+    },
+    {
+      "container": 27015,
+      "protocol": "udp",
+      "description": "Query"
+    }
+  ],
+  "savedata_paths": [
+    {
+      "path": "AbioticFactor/Saved",
+      "required": true
+    }
+  ],
+  "console_commands": false
+}

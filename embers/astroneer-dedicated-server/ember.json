@@ -1,0 +1,124 @@
+{
+  "schema": 2,
+  "updateUrl": "https://raw.githubusercontent.com/dougmaitelli/campfire-embers/main/embers/astroneer-dedicated-server/ember.json",
+  "name": "Astroneer Dedicated Server",
+  "artUrl": "https://raw.githubusercontent.com/dougmaitelli/campfire-embers/main/embers/astroneer-dedicated-server/art.webp",
+  "description": "Set the externally reachable `PUBLIC_IP`, `OWNER_NAME`, and `OWNER_GUID` (Steam ID) before starting.",
+  "images": {
+    "Proton": "ghcr.io/dougmaitelli/campfire-images/proton:latest"
+  },
+  "startup": "exec proton run ./Astro/Binaries/Win64/AstroServer-Win64-Shipping.exe",
+  "startup_mode": "direct",
+  "work_dir": "/home/container",
+  "user": "1000:1000",
+  "variables": [
+    {
+      "name": "PUBLIC_IP",
+      "default": "",
+      "required": true,
+      "editable": true,
+      "validation": {
+        "type": "string"
+      },
+      "pattern": "^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])$"
+    },
+    {
+      "name": "OWNER_NAME",
+      "default": "",
+      "required": true,
+      "editable": true,
+      "validation": {
+        "type": "string"
+      },
+      "pattern": "^[^\"\\r\\n,()]+$"
+    },
+    {
+      "name": "OWNER_GUID",
+      "default": "",
+      "required": true,
+      "editable": true,
+      "validation": {
+        "type": "string"
+      },
+      "pattern": "^[0-9]+$"
+    },
+    {
+      "name": "SERVER_PWD",
+      "default": "",
+      "required": false,
+      "pattern": "^[A-Za-z0-9_-]*$",
+      "editable": true,
+      "validation": {
+        "type": "string",
+        "nullable": true,
+        "min_length": 1,
+        "max_length": 100
+      }
+    },
+    {
+      "name": "PROTON_LOG",
+      "default": "0",
+      "required": false,
+      "editable": false,
+      "hidden": true,
+      "validation": {
+        "type": "boolean"
+      }
+    },
+    {
+      "name": "SERVER_NAME",
+      "default": "Astroneer Server",
+      "required": true,
+      "editable": true,
+      "validation": {
+        "type": "string",
+        "max_length": 60
+      }
+    }
+  ],
+  "installer": {
+    "type": "steamcmd",
+    "app_id": 728470,
+    "platform": "windows"
+  },
+  "stop": "^C",
+  "configs": [
+    {
+      "path": "Astro/Saved/Config/WindowsServer/AstroServerSettings.ini",
+      "parser": "ini",
+      "values": {
+        "[/Script/Astro.AstroServerSettings].OwnerGuid": "{{OWNER_GUID}}",
+        "[/Script/Astro.AstroServerSettings].OwnerName": "{{OWNER_NAME}}",
+        "[/Script/Astro.AstroServerSettings].PlayerProperties": "(PlayerFirstJoinName=\"{{OWNER_NAME}}\",PlayerCategory=Admin,PlayerGuid=\"{{OWNER_GUID}}\",PlayerRecentJoinName=\"\")",
+        "[/Script/Astro.AstroServerSettings].PublicIP": "{{PUBLIC_IP}}",
+        "[/Script/Astro.AstroServerSettings].ServerName": "{{SERVER_NAME}}",
+        "[/Script/Astro.AstroServerSettings].ServerPassword": "{{SERVER_PWD}}"
+      },
+      "create": true
+    },
+    {
+      "path": "Astro/Saved/Config/WindowsServer/Engine.ini",
+      "parser": "ini",
+      "values": {
+        "[SystemSettings].net.AllowEncryption": "false",
+        "url.Port": "{{SERVER_PORT}}"
+      },
+      "create": true
+    }
+  ],
+  "required_ports": [
+    {
+      "container": 27000,
+      "protocol": "udp",
+      "description": "Game",
+      "primary": true
+    }
+  ],
+  "savedata_paths": [
+    {
+      "path": "Astro/Saved",
+      "required": true
+    }
+  ],
+  "console_commands": false
+}

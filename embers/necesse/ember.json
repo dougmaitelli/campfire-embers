@@ -1,0 +1,63 @@
+{
+  "schema": 2,
+  "updateUrl": "https://raw.githubusercontent.com/dougmaitelli/campfire-embers/main/embers/necesse/ember.json",
+  "name": "Necesse",
+  "artUrl": "https://raw.githubusercontent.com/dougmaitelli/campfire-embers/main/embers/necesse/art.webp",
+  "description": "Starts the bundled Java runtime with a named local world.",
+  "images": {
+    "Ubuntu": "ghcr.io/dougmaitelli/campfire-images/runtime:latest"
+  },
+  "startup": "heap=$(( {{SERVER_MEMORY}} * 3 / 4 )); exec ./jre/bin/java -Xms128M -Xmx\"${heap}M\" -Dterminal.jline=false -Dterminal.ansi=true -jar Server.jar -localdir -nogui -world \"Save1\" -port \"{{SERVER_PORT}}\" -slots \"{{SERVER_SLOTS}}\" -password \"{{SERVER_PASSWORD}}\"",
+  "startup_mode": "direct",
+  "work_dir": "/home/container",
+  "user": "1000:1000",
+  "variables": [
+    {
+      "name": "SERVER_SLOTS",
+      "default": "10",
+      "required": true,
+      "editable": true,
+      "validation": {
+        "type": "integer",
+        "min": 1,
+        "max": 99
+      }
+    },
+    {
+      "name": "SERVER_PASSWORD",
+      "default": "",
+      "required": false,
+      "editable": true,
+      "validation": {
+        "type": "string",
+        "nullable": true,
+        "max_length": 32
+      }
+    }
+  ],
+  "installer": {
+    "type": "steamcmd",
+    "app_id": 1169370
+  },
+  "stop": "stop",
+  "ready": "Type help for list of commands.",
+  "required_ports": [
+    {
+      "container": 14159,
+      "protocol": "udp",
+      "description": "Game",
+      "primary": true
+    }
+  ],
+  "savedata_paths": [
+    {
+      "path": "saves",
+      "required": true
+    },
+    {
+      "path": "cfg",
+      "required": false
+    }
+  ],
+  "console_commands": true
+}

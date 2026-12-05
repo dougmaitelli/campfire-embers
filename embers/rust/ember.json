@@ -1,0 +1,120 @@
+{
+  "schema": 2,
+  "updateUrl": "https://raw.githubusercontent.com/dougmaitelli/campfire-embers/main/embers/rust/ember.json",
+  "name": "Rust",
+  "description": "Choose the hostname, map seed, size and player limit, and supply a private `RCON_PASS` before deployment.",
+  "images": {
+    "Ubuntu": "ghcr.io/dougmaitelli/campfire-images/runtime:latest"
+  },
+  "startup": "LD_LIBRARY_PATH=./RustDedicated_Data/Plugins/x86_64:./linux64 exec ./RustDedicated -batchmode +server.port \"{{SERVER_PORT}}\" +server.queryport \"27017\" +server.identity rust +server.hostname \"{{SERVER_HOSTNAME}}\" +server.description \"{{DESCRIPTION}}\" +server.seed \"{{WORLD_SEED}}\" +server.worldsize \"{{WORLD_SIZE}}\" +server.maxplayers \"{{MAX_PLAYERS}}\" +server.saveinterval \"{{SAVEINTERVAL}}\" +app.port \"28082\" +rcon.port \"28016\" +rcon.web 1 +rcon.password \"{{RCON_PASS}}\"",
+  "startup_mode": "direct",
+  "work_dir": "/home/container",
+  "user": "1000:1000",
+  "variables": [
+    {
+      "name": "DESCRIPTION",
+      "default": "A vanilla Rust server",
+      "required": true,
+      "editable": true,
+      "validation": {
+        "type": "string"
+      }
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "default": "40",
+      "required": true,
+      "editable": false,
+      "validation": {
+        "type": "integer"
+      }
+    },
+    {
+      "name": "RCON_PASS",
+      "default": "",
+      "required": true,
+      "pattern": "^[\\w.-]*$",
+      "editable": true,
+      "validation": {
+        "type": "string",
+        "max_length": 64
+      }
+    },
+    {
+      "name": "SAVEINTERVAL",
+      "default": "60",
+      "required": true,
+      "editable": true,
+      "validation": {
+        "type": "integer"
+      }
+    },
+    {
+      "name": "SERVER_HOSTNAME",
+      "default": "A Rust Server",
+      "required": true,
+      "editable": true,
+      "validation": {
+        "type": "string",
+        "max_length": 60
+      }
+    },
+    {
+      "name": "WORLD_SEED",
+      "default": "12345",
+      "required": false,
+      "editable": true,
+      "validation": {
+        "type": "integer",
+        "min": 0,
+        "max": 2147483647
+      }
+    },
+    {
+      "name": "WORLD_SIZE",
+      "default": "3000",
+      "required": true,
+      "editable": true,
+      "validation": {
+        "type": "integer"
+      }
+    }
+  ],
+  "installer": {
+    "type": "steamcmd",
+    "app_id": 258550
+  },
+  "stop": "^C",
+  "ready": "Server startup complete",
+  "required_ports": [
+    {
+      "container": 28015,
+      "protocol": "udp",
+      "description": "Game",
+      "primary": true
+    },
+    {
+      "container": 27017,
+      "protocol": "udp",
+      "description": "Query"
+    },
+    {
+      "container": 28016,
+      "protocol": "tcp",
+      "description": "WebRCON"
+    },
+    {
+      "container": 28082,
+      "protocol": "tcp",
+      "description": "Rust+"
+    }
+  ],
+  "savedata_paths": [
+    {
+      "path": "server/rust",
+      "required": true
+    }
+  ],
+  "console_commands": false,
+  "artUrl": "https://raw.githubusercontent.com/dougmaitelli/campfire-embers/main/embers/rust/art.webp"
+}

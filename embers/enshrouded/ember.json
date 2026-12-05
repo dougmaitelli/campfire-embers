@@ -1,0 +1,89 @@
+{
+  "schema": 2,
+  "updateUrl": "https://raw.githubusercontent.com/dougmaitelli/campfire-embers/main/embers/enshrouded/ember.json",
+  "name": "Enshrouded",
+  "description": "Set `SRV_NAME`, `MAX_PLAYERS`, and a private `PLAYER_PASSWORD` before deployment.",
+  "images": {
+    "Proton": "ghcr.io/dougmaitelli/campfire-images/proton:latest"
+  },
+  "startup": "CAMPFIRE_SERVER_LOG=logs/enshrouded_server.log exec proton run ./enshrouded_server.exe",
+  "startup_mode": "direct",
+  "work_dir": "/home/container",
+  "user": "1000:1000",
+  "variables": [
+    {
+      "name": "SRV_NAME",
+      "default": "My Server",
+      "required": true,
+      "editable": true,
+      "validation": {
+        "type": "string"
+      }
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "default": "16",
+      "required": true,
+      "editable": true,
+      "validation": {
+        "type": "integer",
+        "min": 1,
+        "max": 16
+      }
+    },
+    {
+      "name": "PLAYER_PASSWORD",
+      "default": "",
+      "required": true,
+      "editable": true,
+      "pattern": "^[A-Za-z][A-Za-z0-9_.!-]{7,63}$"
+    }
+  ],
+  "installer": {
+    "type": "steamcmd",
+    "app_id": 2278520,
+    "platform": "windows"
+  },
+  "stop": "^C",
+  "ready": "[Session] 'HostOnline' (up)!",
+  "configs": [
+    {
+      "path": "enshrouded_server.json",
+      "parser": "json",
+      "values": {
+        "name": "{{SRV_NAME}}",
+        "queryPort": "{{SERVER_PORT}}",
+        "slotCount": "{{MAX_PLAYERS}}",
+        "userGroups.0.password": "{{PLAYER_PASSWORD}}",
+        "saveDirectory": "./savegame",
+        "userGroups.0.name": "Players",
+        "userGroups.0.canKickBan": "false",
+        "userGroups.0.canAccessInventories": "true",
+        "userGroups.0.canEditBase": "true",
+        "userGroups.0.canExtendBase": "true",
+        "userGroups.0.reservedSlots": "0"
+      },
+      "create": true
+    }
+  ],
+  "required_ports": [
+    {
+      "container": 15637,
+      "protocol": "udp",
+      "description": "Server query",
+      "primary": true
+    }
+  ],
+  "savedata_paths": [
+    {
+      "path": "savegame",
+      "required": true
+    },
+    {
+      "path": "enshrouded_server.json",
+      "required": false
+    }
+  ],
+  "console_commands": false,
+  "artUrl": "https://raw.githubusercontent.com/dougmaitelli/campfire-embers/main/embers/enshrouded/art.webp"
+}

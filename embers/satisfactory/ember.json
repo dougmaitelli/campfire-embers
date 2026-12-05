@@ -1,0 +1,111 @@
+{
+  "schema": 2,
+  "updateUrl": "https://raw.githubusercontent.com/dougmaitelli/campfire-embers/main/embers/satisfactory/ember.json",
+  "name": "Satisfactory",
+  "description": "Use the in-game Server Manager to claim the server and set its administrator password on first startup.",
+  "images": {
+    "Ubuntu": "ghcr.io/dougmaitelli/campfire-images/runtime:latest"
+  },
+  "startup": "HOME=/home/container XDG_CONFIG_HOME=/home/container/.config exec ./Engine/Binaries/Linux/*-Linux-Shipping FactoryGame -Port=\"{{SERVER_PORT}}\" -ReliablePort=\"8888\"",
+  "startup_mode": "direct",
+  "work_dir": "/home/container",
+  "user": "1000:1000",
+  "variables": [
+    {
+      "name": "NUM_AUTOSAVES",
+      "default": "3",
+      "required": true,
+      "editable": true,
+      "validation": {
+        "type": "integer",
+        "min": 0
+      }
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "default": "4",
+      "required": true,
+      "editable": true,
+      "validation": {
+        "type": "integer",
+        "min": 1
+      }
+    },
+    {
+      "name": "INIT_CONNECT_TIMEOUT",
+      "default": "30",
+      "required": true,
+      "editable": true,
+      "validation": {
+        "type": "numeric",
+        "min": 1
+      }
+    },
+    {
+      "name": "CONNECT_TIMEOUT",
+      "default": "20",
+      "required": true,
+      "editable": true,
+      "validation": {
+        "type": "numeric",
+        "min": 1
+      }
+    }
+  ],
+  "installer": {
+    "type": "steamcmd",
+    "app_id": 1690800
+  },
+  "stop": "^C",
+  "ready": "IpNetDriver listening on port 7777",
+  "configs": [
+    {
+      "path": "FactoryGame/Saved/Config/LinuxServer/Engine.ini",
+      "parser": "ini",
+      "values": {
+        "[/Script/FactoryGame.FGSaveSession].mNumRotatingAutosaves": "{{NUM_AUTOSAVES}}",
+        "[/Script/OnlineSubsystemUtils.IpNetDriver].ConnectionTimeout": "{{CONNECT_TIMEOUT}}",
+        "[/Script/OnlineSubsystemUtils.IpNetDriver].InitialConnectTimeout": "{{INIT_CONNECT_TIMEOUT}}"
+      },
+      "create": true
+    },
+    {
+      "path": "FactoryGame/Saved/Config/LinuxServer/Game.ini",
+      "parser": "ini",
+      "values": {
+        "[/Script/Engine.GameSession].MaxPlayers": "{{MAX_PLAYERS}}"
+      },
+      "create": true
+    }
+  ],
+  "required_ports": [
+    {
+      "container": 7777,
+      "protocol": "udp",
+      "description": "Game",
+      "primary": true
+    },
+    {
+      "container": 7777,
+      "protocol": "tcp",
+      "description": "Server Manager"
+    },
+    {
+      "container": 8888,
+      "protocol": "tcp",
+      "description": "Reliable messaging"
+    }
+  ],
+  "savedata_paths": [
+    {
+      "path": ".config/Epic/FactoryGame/Saved",
+      "required": true
+    },
+    {
+      "path": "FactoryGame/Saved/Config",
+      "required": false
+    }
+  ],
+  "console_commands": false,
+  "artUrl": "https://raw.githubusercontent.com/dougmaitelli/campfire-embers/main/embers/satisfactory/art.webp"
+}

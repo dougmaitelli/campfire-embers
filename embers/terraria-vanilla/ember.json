@@ -1,0 +1,127 @@
+{
+  "schema": 2,
+  "updateUrl": "https://raw.githubusercontent.com/dougmaitelli/campfire-embers/main/embers/terraria-vanilla/ember.json",
+  "name": "Terraria Vanilla",
+  "description": "The installer downloads the official vanilla Linux dedicated server.",
+  "images": {
+    "Ubuntu": "ghcr.io/dougmaitelli/campfire-images/runtime:latest"
+  },
+  "startup": "exec ./TerrariaServer.bin.x86_64 -config serverconfig.txt",
+  "startup_mode": "direct",
+  "work_dir": "/home/container",
+  "user": "1000:1000",
+  "variables": [
+    {
+      "name": "MAX_PLAYERS",
+      "default": "8",
+      "required": true,
+      "editable": true,
+      "validation": {
+        "type": "numeric",
+        "max": 255
+      }
+    },
+    {
+      "name": "WORLD_SIZE",
+      "default": "1",
+      "required": true,
+      "editable": true,
+      "validation": {
+        "type": "numeric",
+        "choices": [
+          "1",
+          "2",
+          "3"
+        ]
+      }
+    },
+    {
+      "name": "WORLD_DIFFICULTY",
+      "default": "0",
+      "required": true,
+      "editable": true,
+      "validation": {
+        "type": "numeric",
+        "choices": [
+          "0",
+          "1",
+          "2",
+          "3"
+        ]
+      }
+    },
+    {
+      "name": "SERVER_MOTD",
+      "default": "Welcome!",
+      "required": true,
+      "editable": true,
+      "validation": {
+        "type": "string",
+        "max_length": 128
+      }
+    },
+    {
+      "name": "WORLD_SEED",
+      "default": "",
+      "required": false,
+      "editable": true,
+      "validation": {
+        "type": "string",
+        "nullable": true,
+        "max_length": 20
+      }
+    },
+    {
+      "name": "PASSWORD",
+      "default": "",
+      "required": false,
+      "editable": true,
+      "validation": {
+        "type": "string",
+        "nullable": true
+      }
+    }
+  ],
+  "installer": {
+    "image": "ghcr.io/dougmaitelli/campfire-images/installer:latest",
+    "entrypoint": "bash",
+    "script": "#!/bin/bash\nset -euo pipefail\ncd /tmp\napt-get update && apt-get install -y --no-install-recommends curl unzip jq ca-certificates\nfile=$(curl -fsSL --retry 3 https://terraria.org/api/get/dedicated-servers-names | jq -er '.[0]')\n[[ \"$file\" =~ ^terraria-server-([0-9]+)\\.zip$ ]]\nversion=${BASH_REMATCH[1]}\ncurl -fLsS --retry 3 \"https://terraria.org/api/download/pc-dedicated-server/$file\" -o server.zip\nunzip -q server.zip \"$version/Linux/*\"\ncp -a \"$version/Linux/.\" /mnt/server/\nchmod +x /mnt/server/TerrariaServer.bin.x86_64\nmkdir -p /mnt/server/saves/Worlds\n"
+  },
+  "stop": "exit",
+  "ready": "Type 'help' for a list of commands",
+  "configs": [
+    {
+      "path": "serverconfig.txt",
+      "parser": "properties",
+      "values": {
+        "autocreate": "{{WORLD_SIZE}}",
+        "difficulty": "{{WORLD_DIFFICULTY}}",
+        "maxplayers": "{{MAX_PLAYERS}}",
+        "motd": "{{SERVER_MOTD}}",
+        "password": "{{PASSWORD}}",
+        "port": "{{SERVER_PORT}}",
+        "seed": "{{WORLD_SEED}}",
+        "world": "/home/container/saves/Worlds/world.wld",
+        "worldname": "world",
+        "worldpath": "/home/container/saves/Worlds"
+      },
+      "create": true
+    }
+  ],
+  "required_ports": [
+    {
+      "container": 7777,
+      "protocol": "tcp",
+      "description": "Game",
+      "primary": true
+    }
+  ],
+  "savedata_paths": [
+    {
+      "path": "saves/Worlds",
+      "required": true
+    }
+  ],
+  "console_commands": true,
+  "artUrl": "https://raw.githubusercontent.com/dougmaitelli/campfire-embers/main/embers/terraria-vanilla/art.webp"
+}

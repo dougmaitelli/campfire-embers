@@ -1,0 +1,133 @@
+{
+  "schema": 2,
+  "updateUrl": "https://raw.githubusercontent.com/dougmaitelli/campfire-embers/main/embers/factorio/ember.json",
+  "name": "Factorio",
+  "description": "Creates saves/gamesave.zip on first start and reopens it thereafter.",
+  "images": {
+    "Ubuntu": "ghcr.io/dougmaitelli/campfire-images/runtime:latest"
+  },
+  "startup": "if [ ! -f saves/gamesave.zip ]; then ./bin/x64/factorio --create saves/gamesave.zip || exit 1; fi; exec ./bin/x64/factorio --port \"{{SERVER_PORT}}\" --server-settings data/server-settings.json --start-server saves/gamesave.zip",
+  "startup_mode": "direct",
+  "work_dir": "/home/container",
+  "user": "1000:1000",
+  "variables": [
+    {
+      "name": "AFK_KICK",
+      "default": "0",
+      "required": true,
+      "editable": true,
+      "validation": {
+        "type": "numeric",
+        "min": 0,
+        "max": 999
+      }
+    },
+    {
+      "name": "MAX_SLOTS",
+      "default": "20",
+      "required": true,
+      "editable": false,
+      "validation": {
+        "type": "numeric",
+        "min": 0,
+        "max": 999
+      }
+    },
+    {
+      "name": "SAVE_INTERVAL",
+      "default": "10",
+      "required": true,
+      "editable": true,
+      "validation": {
+        "type": "numeric",
+        "min": 0,
+        "max": 999
+      }
+    },
+    {
+      "name": "SAVE_SLOTS",
+      "default": "5",
+      "required": true,
+      "editable": true,
+      "validation": {
+        "type": "numeric",
+        "min": 0,
+        "max": 999
+      }
+    },
+    {
+      "name": "SERVER_DESC",
+      "default": "Description",
+      "required": true,
+      "editable": true,
+      "validation": {
+        "type": "string",
+        "max_length": 200
+      }
+    },
+    {
+      "name": "SERVER_NAME",
+      "default": "Factorio Server",
+      "required": true,
+      "editable": true,
+      "validation": {
+        "type": "string",
+        "max_length": 100
+      }
+    },
+    {
+      "name": "SERVER_PASSWORD",
+      "default": "",
+      "required": false,
+      "editable": true,
+      "validation": {
+        "type": "string",
+        "max_length": 40
+      }
+    }
+  ],
+  "installer": {
+    "image": "ghcr.io/dougmaitelli/campfire-images/installer:latest",
+    "entrypoint": "bash",
+    "script": "#!/bin/bash\nset -euo pipefail\ncd /mnt/server\napt-get update && apt-get install -y --no-install-recommends curl xz-utils ca-certificates\ncurl -fLsS --retry 3 https://www.factorio.com/get-download/stable/headless/linux64 -o /tmp/factorio.tar.xz\ntar --no-same-owner -xf /tmp/factorio.tar.xz --strip-components=1\nmkdir -p saves\nif [ ! -e data/server-settings.json ]; then cp data/server-settings.example.json data/server-settings.json; fi\ntest -x bin/x64/factorio\n"
+  },
+  "stop": "/quit",
+  "ready": "Hosting game at",
+  "configs": [
+    {
+      "path": "data/server-settings.json",
+      "parser": "json",
+      "values": {
+        "afk_autokick_interval": "{{AFK_KICK}}",
+        "autosave_interval": "{{SAVE_INTERVAL}}",
+        "autosave_slots": "{{SAVE_SLOTS}}",
+        "description": "{{SERVER_DESC}}",
+        "game_password": "{{SERVER_PASSWORD}}",
+        "max_players": "{{MAX_SLOTS}}",
+        "name": "{{SERVER_NAME}}",
+        "visibility.public": "false"
+      },
+      "create": true
+    }
+  ],
+  "required_ports": [
+    {
+      "container": 34197,
+      "protocol": "udp",
+      "description": "Game",
+      "primary": true
+    }
+  ],
+  "savedata_paths": [
+    {
+      "path": "saves",
+      "required": true
+    },
+    {
+      "path": "data/server-settings.json",
+      "required": false
+    }
+  ],
+  "console_commands": true,
+  "artUrl": "https://raw.githubusercontent.com/dougmaitelli/campfire-embers/main/embers/factorio/art.webp"
+}
