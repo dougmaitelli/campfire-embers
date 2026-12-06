@@ -1,0 +1,56 @@
+{
+  "schema": 2,
+  "updateUrl": "https://raw.githubusercontent.com/dougmaitelli/campfire-embers/main/embers/minecraft-paper/ember.json",
+  "name": "Minecraft (Paper)",
+  "description": "Paper 1.21.8 server for Minecraft Java Edition.",
+  "images": {
+    "Java 21": "eclipse-temurin:21-jre-noble"
+  },
+  "startup": "exec java -Xms256M -XX:MaxRAMPercentage=70.0 -jar paper.jar --nogui",
+  "startup_mode": "direct",
+  "work_dir": "/home/container",
+  "user": "1000:1000",
+  "variables": [
+    {
+      "name": "ACCEPT_EULA",
+      "default": "false",
+      "required": true,
+      "editable": true,
+      "pattern": "^(true|false)$"
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "default": "20",
+      "required": true,
+      "editable": true,
+      "validation": { "type": "integer", "min": 1, "max": 1000 }
+    }
+  ],
+  "installer": {
+    "image": "ghcr.io/dougmaitelli/campfire-images/installer:latest",
+    "entrypoint": "bash",
+    "script": "#!/bin/bash\nset -euo pipefail\ncd /mnt/server\njar=$(mktemp .paper-XXXXXX.jar)\ntrap 'rm -f -- \"$jar\"' EXIT\nsha=8de7c52c3b02403503d16fac58003f1efef7dd7a0256786843927fa92ee57f1e\ncurl -fLsS --retry 3 -A 'campfire-embers/1.0 (https://github.com/dougmaitelli/campfire-embers)' \"https://fill-data.papermc.io/v1/objects/$sha/paper-1.21.8-60.jar\" -o \"$jar\"\nprintf '%s  %s\\n' \"$sha\" \"$jar\" | sha256sum -c -\nchmod 0644 \"$jar\"\nmv -fT -- \"$jar\" paper.jar\n"
+  },
+  "configs": [
+    { "path": "eula.txt", "parser": "properties", "create": true, "values": { "eula": "{{ACCEPT_EULA}}" } },
+    { "path": "server.properties", "parser": "properties", "create": true, "values": { "server-port": "{{SERVER_PORT}}", "max-players": "{{MAX_PLAYERS}}" } }
+  ],
+  "required_ports": [
+    { "container": 25565, "protocol": "tcp", "description": "Minecraft Java", "primary": true }
+  ],
+  "ready": "For help, type \"help\"",
+  "stop": "stop",
+  "console_commands": true,
+  "savedata_paths": [
+    { "path": "world", "required": true },
+    { "path": "world_nether", "required": false },
+    { "path": "world_the_end", "required": false },
+    { "path": "plugins", "required": false },
+    { "path": "config", "required": false },
+    { "path": "server.properties", "required": false },
+    { "path": "ops.json", "required": false },
+    { "path": "whitelist.json", "required": false },
+    { "path": "banned-players.json", "required": false },
+    { "path": "banned-ips.json", "required": false }
+  ]
+}

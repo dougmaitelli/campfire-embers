@@ -29,8 +29,8 @@ authoritative format and validation rules currently live in Campfire's
 
 Browse the [game folders](embers/) for each game's settings, ports, save paths and upstream credits. Embers using Windows Steam depots still run on Linux, with the Campfire Proton runtime image.
 
-All catalog runtimes and custom-script installers use images maintained in
-[campfire-images](https://github.com/dougmaitelli/campfire-images). Publish those
+Custom-script installers and most catalog runtimes use images maintained in
+[campfire-images](https://github.com/dougmaitelli/campfire-images). Minecraft (Paper) uses the official Eclipse Temurin Java 21 runtime. Publish those
 GHCR packages with public visibility before importing these definitions. Runtime
 images use direct startup mode: Spark renders the command, and the image performs
 only runtime setup (including a virtual display for Proton), not game updates. SteamCMD installations use Campfire's separately
