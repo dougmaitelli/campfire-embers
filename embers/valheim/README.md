@@ -1,4 +1,4 @@
-# Valheim Dedicated Server (SteamCMD)
+# Valheim Dedicated Server
 
 ![Valheim icon](./art.webp)
 

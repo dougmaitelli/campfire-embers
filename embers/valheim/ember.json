@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "updateUrl": "https://raw.githubusercontent.com/dougmaitelli/campfire-embers/main/embers/valheim/ember.json",
-  "name": "Valheim Dedicated Server (SteamCMD)",
+  "name": "Valheim Dedicated Server",
   "artUrl": "https://raw.githubusercontent.com/dougmaitelli/campfire-embers/main/embers/valheim/art.webp",
   "description": "Vanilla Linux dedicated server. Install and update manually with SteamCMD.",
   "images": { "Ubuntu": "ghcr.io/dougmaitelli/campfire-images/runtime:latest" },
