@@ -33,7 +33,6 @@
       "name": "RCON_PASS",
       "default": "",
       "required": true,
-      "pattern": "^[\\w.-]*$",
       "editable": true,
       "validation": {
         "type": "string",

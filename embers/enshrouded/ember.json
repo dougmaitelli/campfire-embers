@@ -2,7 +2,7 @@
   "schema": 2,
   "updateUrl": "https://raw.githubusercontent.com/dougmaitelli/campfire-embers/main/embers/enshrouded/ember.json",
   "name": "Enshrouded",
-  "description": "Set `SRV_NAME`, `MAX_PLAYERS`, and a private `PLAYER_PASSWORD` before deployment.",
+  "description": "Set `SRV_NAME`, `MAX_PLAYERS`, and optionally `PLAYER_PASSWORD`. Leave the password empty for public access.",
   "images": {
     "Proton": "ghcr.io/dougmaitelli/campfire-images/proton:latest"
   },
@@ -34,9 +34,12 @@
     {
       "name": "PLAYER_PASSWORD",
       "default": "",
-      "required": true,
+      "required": false,
       "editable": true,
-      "pattern": "^[A-Za-z][A-Za-z0-9_.!-]{7,63}$"
+      "validation": {
+        "type": "string",
+        "max_length": 64
+      }
     }
   ],
   "installer": {
@@ -54,7 +57,7 @@
         "name": "{{SRV_NAME}}",
         "queryPort": "{{SERVER_PORT}}",
         "slotCount": "{{MAX_PLAYERS}}",
-        "userGroups.0.password": "{{PLAYER_PASSWORD}}",
+        "userGroups.0.password": "{{string:PLAYER_PASSWORD}}",
         "saveDirectory": "./savegame",
         "userGroups.0.name": "Players",
         "userGroups.0.canKickBan": "false",

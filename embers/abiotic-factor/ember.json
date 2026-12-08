@@ -36,7 +36,7 @@
     {
       "name": "SERVER_PASSWORD",
       "default": "",
-      "required": true,
+      "required": false,
       "editable": true,
       "validation": {
         "type": "string",
